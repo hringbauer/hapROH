@@ -234,7 +234,7 @@ def callROH_chr(
                 hap = np.zeros((2, len(df_snp["map"])), dtype="uint8")  # dummy data
                 np.savetxt(
                     folder_out_iid + "readcounts.csv",
-                    data_sample.data[:, idx],
+                    data_sample.data[:, idx].T,
                     delimiter=",",
                     fmt="%d",
                 )

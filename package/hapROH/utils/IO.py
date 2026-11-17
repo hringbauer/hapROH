@@ -156,6 +156,11 @@ def bam2pileup(
                 "Pileup command failed with return code: {returncode}", stderr_output
             )
 
+    if len(df_pileup) == 0:
+        raise ValueError(
+            "Pileup did not return any SNP. Please check that the BAM is aligned, and that its contig names match the provided ones (for example `chr1` vs `1`)"
+        )
+
     ### Process output from pileup
     mask = df_pileup["depth"] > 0
     df_pileup = df_pileup[mask]
@@ -238,7 +243,10 @@ def pileup2hdf5(
     """
     os.makedirs(os.path.dirname(path_outHDF5), exist_ok=True)
     with h5py.File(path_outHDF5, "w" if overwrite else "w-") as f_out:
-        f_out.create_dataset("variants/CHROM", data=df_pileup["chrom"])
+        f_out.create_dataset(
+            "variants/CHROM",
+            data=df_pileup["chrom"].astype(str).str.removeprefix("chr").astype(int),
+        )
         f_out.create_dataset("variants/POS", data=df_pileup["pos"])
         f_out.create_dataset("variants/MAP", data=df_pileup["map"])
         f_out.create_dataset("variants/REF", data=df_pileup["ref"].astype("S1"))
